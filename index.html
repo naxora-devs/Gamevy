@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXORA — eFootball Broker</title>
+  <title>NEXORA — eFootball Marketplace</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
@@ -183,6 +183,89 @@
       margin-bottom: 0;
     }
 
+    /* Listing Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: #141f31;
+      border: 1px solid #283c58;
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      background: #1d2d46;
+      border: 0;
+      color: #f4f7fc;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .modal-icon {
+      height: 130px;
+      background: #1d2d46;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 54px;
+      margin-bottom: 14px;
+    }
+
+    .modal h3 {
+      margin: 6px 0 8px;
+      font-size: 18px;
+    }
+
+    .modal-price {
+      color: #69aaff;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+
+    .modal-desc {
+      color: #a6b5ca;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+
+    .buy-btn {
+      width: 100%;
+      background: #1677ff;
+      color: #ffffff;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -229,9 +312,9 @@
     </header>
 
     <section class="hero">
-      <span class="eyebrow">TRUSTED EFOOTBALL BROKER</span>
+      <span class="eyebrow">TRUSTED EFOOTBALL MARKETPLACE</span>
       <h1>Trade safely in<br /><span>your eFootball world.</span></h1>
-      <p id="welcome-text">Buy &amp; sell eFootball accounts and coins with verified escrow protection.</p>
+      <p id="welcome-text">Buy &amp; sell eFootball accounts and coins with verified protection.</p>
       <div class="search">
         <span>⌕</span>
         <input id="search-input" placeholder="Search accounts, players, or coins..." />
@@ -263,8 +346,24 @@
     </nav>
   </main>
 
+  <!-- Listing Details Popup -->
+  <div class="modal-backdrop" id="listing-modal">
+    <div class="modal">
+      <div class="modal-top">
+        <span class="tag" id="modal-tag" style="margin-top:0;"></span>
+        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-icon" id="modal-icon"></div>
+      <h3 id="modal-title"></h3>
+      <p class="modal-price" id="modal-price"></p>
+      <p class="modal-desc" id="modal-desc"></p>
+      <button class="buy-btn" id="modal-buy-btn">Buy</button>
+    </div>
+  </div>
+
   <script>
-    // Initialize Telegram Mini App
+    const ADMIN_USERNAME = "mubyzeru";
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
@@ -272,7 +371,7 @@
       const user = tg.initDataUnsafe?.user;
       if (user?.first_name) {
         document.getElementById("welcome-text").textContent =
-          `Welcome, ${user.first_name}. Buy & sell eFootball accounts and coins with verified escrow protection.`;
+          `Welcome, ${user.first_name}. Buy & sell eFootball accounts and coins safely.`;
       }
     }
 
@@ -282,14 +381,15 @@
     ];
 
     const listings = [
-      { id: 1, icon: "🏆", name: "3180+ Squad • Epic Messi & Vieira", price: "ETB 4,500", tag: "Account" },
-      { id: 2, icon: "🪙", name: "1,040 eFootball Coins", price: "ETB 1,450", tag: "Coins" },
-      { id: 3, icon: "⚡", name: "3120 Squad • Show Time Yamal", price: "ETB 3,200", tag: "Account" },
-      { id: 4, icon: "🪙", name: "2,130 eFootball Coins", price: "ETB 2,850", tag: "Coins" },
+      { id: 1, icon: "🏆", name: "3180+ Squad • Epic Messi & Vieira", price: "ETB 4,500", tag: "Account", details: "Full Konami ID handover, verified squad with Epic Messi, Vieira, and top bench players." },
+      { id: 2, icon: "🪙", name: "1,040 eFootball Coins", price: "ETB 1,450", tag: "Coins", details: "Fast and safe official coin top-up delivered within minutes." },
+      { id: 3, icon: "⚡", name: "3120 Squad • Show Time Yamal", price: "ETB 3,200", tag: "Account", details: "Competitive online squad featuring Show Time Lamine Yamal and strong meta midfield." },
+      { id: 4, icon: "🪙", name: "2,130 eFootball Coins", price: "ETB 2,850", tag: "Coins", details: "Best-value eFootball coin bundle with instant delivery." },
     ];
 
     let selectedCategory = "All";
     let searchQuery = "";
+    let activeListing = null;
 
     const categoriesGrid = document.getElementById("categories-grid");
     const productsGrid = document.getElementById("products-grid");
@@ -297,6 +397,46 @@
     const listingsTitle = document.getElementById("listings-title");
     const listingsCount = document.getElementById("listings-count");
     const searchInput = document.getElementById("search-input");
+
+    const modal = document.getElementById("listing-modal");
+    const modalTag = document.getElementById("modal-tag");
+    const modalIcon = document.getElementById("modal-icon");
+    const modalTitle = document.getElementById("modal-title");
+    const modalPrice = document.getElementById("modal-price");
+    const modalDesc = document.getElementById("modal-desc");
+    const modalBuyBtn = document.getElementById("modal-buy-btn");
+    const modalClose = document.getElementById("modal-close");
+
+    function openListing(item) {
+      activeListing = item;
+      modalTag.textContent = item.tag;
+      modalIcon.textContent = item.icon;
+      modalTitle.textContent = item.name;
+      modalPrice.textContent = item.price;
+      modalDesc.textContent = item.details;
+      modal.classList.add("open");
+    }
+
+    function closeListing() {
+      modal.classList.remove("open");
+      activeListing = null;
+    }
+
+    modalClose.addEventListener("click", closeListing);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeListing();
+    });
+
+    modalBuyBtn.addEventListener("click", () => {
+      if (!activeListing) return;
+      const message = `Hi, I want to buy:\n• Item: ${activeListing.name}\n• Price: ${activeListing.price}`;
+      const url = `https://t.me/${ADMIN_USERNAME}?text=${encodeURIComponent(message)}`;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    });
 
     function renderCategories() {
       categoriesGrid.innerHTML = categories.map(cat => `
@@ -330,13 +470,20 @@
       listingsCount.textContent = `${filtered.length} available →`;
 
       productsGrid.innerHTML = filtered.map(item => `
-        <article class="product">
+        <article class="product" data-id="${item.id}">
           <div class="product-image">${item.icon}</div>
           <span class="tag">${item.tag}</span>
           <h3>${item.name}</h3>
           <p>${item.price}</p>
         </article>
       `).join("");
+
+      document.querySelectorAll(".product").forEach(el => {
+        el.addEventListener("click", () => {
+          const item = listings.find(l => l.id === Number(el.dataset.id));
+          if (item) openListing(item);
+        });
+      });
     }
 
     categoryReset.addEventListener("click", () => {
