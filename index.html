@@ -1,169 +1,470 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GAMEVY — eFootball Marketplace</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #0b1220; color: #f4f7fc; font-family: Arial, sans-serif; }
-    button, input, select, textarea { font: inherit; }
-    .hidden { display: none !important; }
-
-    .app { max-width: 650px; margin: auto; padding: 20px 16px 96px; }
-    .header, .brand, .section-heading { display: flex; align-items: center; justify-content: space-between; }
-    .brand { justify-content: flex-start; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: 2px; }
-    .brand-icon { background: #1677ff; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
-    .user-pill { background: #19263a; color: #71b1ff; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; }
-
-    /* Auth Screen */
-    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .auth-card { width: 100%; max-width: 400px; background: #141f31; border: 1px solid #25344b; border-radius: 20px; padding: 24px; }
-    .auth-card h2 { margin: 12px 0 6px; font-size: 22px; }
-    .auth-card p { color: #a6b5ca; font-size: 13px; margin: 0 0 18px; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: #a6b5ca; margin-bottom: 6px; }
-    .field input, .field select, .field textarea {
-      width: 100%; background: #0b1627; border: 1px solid #344966; color: #fff;
-      padding: 12px; border-radius: 10px; outline: none;
-    }
-    .btn-primary {
-      width: 100%; background: #1677ff; color: #fff; border: 0; border-radius: 12px;
-      padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .btn-secondary {
-      width: 100%; background: #1d2d46; color: #f4f7fc; border: 0; border-radius: 12px;
-      padding: 12px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px;
-    }
-    .btn-complete {
-      background: #16a34a; color: #fff; border: 0; border-radius: 8px;
-      padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .error-msg { color: #ff6b6b; font-size: 12px; margin: 8px 0; min-height: 16px; }
-
-    /* Home & Cards */
-    .hero { margin-top: 22px; padding: 20px; border-radius: 18px; background: linear-gradient(135deg, #152b4b, #111c30); border: 1px solid #243c5d; }
-    .eyebrow, .section-heading span { color: #69aaff; font-size: 11px; letter-spacing: 1px; }
-    h1 { font-size: 28px; line-height: 1.15; margin: 10px 0 8px; }
-    h1 span { color: #55a0ff; }
-    .hero p { color: #a6b5ca; font-size: 13px; margin: 0; }
-    .search { display: flex; gap: 10px; background: #0b1627; border: 1px solid #344966; padding: 12px; border-radius: 12px; margin-top: 16px; }
-    .search input { width: 100%; background: transparent; border: 0; outline: 0; color: white; }
-
-    .section { margin-top: 26px; }
-    .section-heading h2 { font-size: 16px; margin: 0 0 12px; }
-    .categories, .products { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .category, .product, .card {
-      background: #141f31; border: 1px solid #25344b; border-radius: 15px; padding: 14px;
-    }
-    .category, .product { cursor: pointer; }
-    .category.selected { border-color: #55a0ff; }
-    .category-icon { font-size: 26px; }
-    .category h3, .product h3 { font-size: 14px; margin: 8px 0 4px; }
-    .category p { color: #a6b5ca; font-size: 11px; margin: 0; }
-    .product-image {
-      height: 110px; background: #1d2d46; display: grid; place-items: center;
-      font-size: 38px; border-radius: 10px; overflow: hidden;
-    }
-    .product-image img { width: 100%; height: 100%; object-fit: cover; }
-    .preview-img {
-      width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px;
-      margin-top: 8px; border: 1px solid #344966; display: none;
-    }
-    .modal-img {
-      width: 100%; max-height: 220px; object-fit: contain; background: #0b1627;
-      border-radius: 12px; margin-bottom: 12px; display: none;
-    }
-    .tag { display: inline-block; color: #71b1ff; font-size: 10px; margin-top: 10px; }
-    .product p { color: #69aaff; font-weight: bold; font-size: 13px; margin: 4px 0 0; }
-
-    /* Inbox & Chat */
-    .order-item {
-      background: #141f31; border: 1px solid #25344b; border-radius: 14px; padding: 14px;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-    }
-    .order-item h4 { margin: 0 0 4px; font-size: 14px; }
-    .order-item small { color: #a6b5ca; font-size: 11px; }
-    .status-badge { background: #1d2d46; color: #69aaff; padding: 5px 9px; border-radius: 8px; font-size: 10px; font-weight: 700; }
-
-    .chat-box { display: flex; flex-direction: column; height: calc(100vh - 170px); }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 10px 0; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
-    .msg.me { align-self: flex-end; background: #1677ff; color: #fff; }
-    .msg.other { align-self: flex-start; background: #1d2d46; color: #f4f7fc; }
-    .msg.system { align-self: center; max-width: 95%; background: #152b4b; border: 1px solid #2c4a75; color: #a8cbff; font-size: 12px; text-align: center; }
-    .msg-sender { font-size: 10px; opacity: 0.75; margin-bottom: 3px; font-weight: 700; }
-    .chat-input-row { display: flex; gap: 8px; padding-top: 10px; }
-    .chat-input-row input { flex: 1; background: #0b1627; border: 1px solid #344966; color: #fff; padding: 12px; border-radius: 12px; outline: none; }
-    .chat-input-row button { background: #1677ff; color: #fff; border: 0; border-radius: 12px; padding: 0 18px; font-weight: 700; cursor: pointer; }
-
-    /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(5,10,20,0.8); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; background: #141f31; border: 1px solid #283c58; border-radius: 20px; padding: 20px; }
-    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-close { background: #1d2d46; border: 0; color: #fff; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 650px;
-      background: #101a2a; border-top: 1px solid #28364b; display: flex; justify-content: space-around;
-      padding: 10px 5px; padding-bottom: max(10px, env(safe-area-inset-bottom)); z-index: 50;
-    }
-    .bottom-nav button { background: transparent; border: 0; color: #8797ae; display: grid; gap: 4px; justify-items: center; font-size: 10px; cursor: pointer; }
-    .bottom-nav button span { font-size: 19px; }
-    .bottom-nav .active { color: #55a0ff; }
-  </style>
-</head>
-<body>
-
-  <!-- AUTH SCREEN -->
-  <section id="auth-screen" class="auth-wrap">
-    <div class="auth-card">
-      <div class="brand"><span class="brand-icon">G</span><span>GAMEVY</span></div>
-      <h2 id="auth-title">Create Account</h2>
-      <p id="auth-sub">Sign up to buy, sell, and chat safely inside GAMEVY.</p>
-      <div class="field">
-        <label>Username</label>
-        <input id="auth-username" placeholder="Choose a username" />
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="auth-password" type="password" placeholder="At least 4 characters" />
-      </div>
-      <div class="error-msg" id="auth-error"></div>
-      <button class="btn-primary" id="auth-submit">Create Account</button>
-      <button class="btn-secondary" id="auth-toggle">Already have an account? Log In</button>
-    </div>
-  </section>
-
-  <!-- MAIN APP -->
-  <main id="main-app" class="app hidden">
-    <header class="header">
-      <div class="brand"><span class="brand-icon">G</span><span>GAMEVY</span></div>
-      <div class="user-pill" id="header-user">@user</div>
-    </header>
-
-    <!-- HOME TAB -->
-    <div id="tab-home">
-      <section class="hero">
-        <span class="eyebrow">ESCROW PROTECTED MARKETPLACE</span>
-        <h1>Trade safely in <span>GAMEVY.</span></h1>
-        <p>All deals and chats stay inside the app to protect your account and payment.</p>
-        <div class="search">
-          <span>⌕</span>
-          <input id="search-input" placeholder="Search accounts, players, or coins..." />
-        </div>
-      </section>
-
-      <section class="section">
         <div class="section-heading">
-          <h2>Categories</h2>
-          <span id="category-reset">02 categories</span>
+          <h2 id="listings-title">Live listings</h2>
+          <span id="listings-count">Loading...</span>
         </div>
-        <div class="categories" id="categories-grid"></div>
+        <div class="products" id="products-grid"></div>
       </section>
+    </div>
 
-      <section class="section">
-        
+    <!-- SELL TAB -->
+    <div id="tab-sell" class="hidden section">
+      <div class="card">
+        <h2 style="margin-top:0;">Post a Listing</h2>
+        <div class="field">
+          <label>Category</label>
+          <select id="sell-tag">
+            <option value="Account">eFootball Account</option>
+            <option value="Coins">eFootball Coins</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Squad / Account Screenshot</label>
+          <input id="sell-image" type="file" accept="image/*" />
+          <img id="sell-preview" class="preview-img" alt="Preview" />
+        </div>
+        <div class="field">
+          <label>Title</label>
+          <input id="sell-name" placeholder="e.g. 3180 Squad • Epic Messi & Vieira" />
+        </div>
+        <div class="field">
+          <label>Price (ETB)</label>
+          <input id="sell-price" type="number" placeholder="e.g. 4500" />
+        </div>
+        <div class="field">
+          <label>Details</label>
+          <textarea id="sell-details" rows="3" placeholder="Describe the squad, Konami ID status, or coin delivery..."></textarea>
+        </div>
+        <div class="error-msg" id="sell-error"></div>
+        <button class="btn-primary" id="sell-submit">Publish Listing</button>
+      </div>
+    </div>
+
+    <!-- INBOX TAB -->
+    <div id="tab-inbox" class="hidden section">
+      <div id="orders-view">
+        <h2 style="margin-top:0;">Your Orders &amp; Escrow Chats</h2>
+        <div id="orders-list">Loading orders...</div>
+      </div>
+
+      <div id="chat-view" class="hidden chat-box">
+        <div class="section-heading" style="margin-bottom:8px; gap:8px;">
+          <button class="modal-close" id="chat-back" style="width:auto; padding:0 10px;">← Back</button>
+          <strong id="chat-title" style="font-size:13px; flex:1; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Order Chat</strong>
+          <button class="btn-complete" id="chat-complete-btn">✓ Complete</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="error-msg" id="chat-error"></div>
+        <div class="chat-input-row">
+          <input id="chat-input" placeholder="Type a message (no @usernames or phone #)..." />
+          <button id="chat-send">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="tab-profile" class="hidden section">
+      <div class="card">
+        <h2 style="margin-top:0;">My Account</h2>
+        <p style="color:#a6b5ca; font-size:14px;">Username: <strong id="profile-name" style="color:#fff;"></strong></p>
+        <p style="color:#a6b5ca; font-size:13px;">All purchases and chats are logged under your GAMEVY account for escrow security.</p>
+        <button class="btn-secondary" id="logout-btn" style="color:#ff6b6b;">Log Out</button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="active" data-tab="home"><span>⌂</span>Home</button>
+      <button data-tab="sell"><span>＋</span>Sell</button>
+      <button data-tab="inbox"><span>✉</span>Inbox</button>
+      <button data-tab="profile"><span>◎</span>Profile</button>
+    </nav>
+  </main>
+
+  <!-- LISTING MODAL -->
+  <div class="modal-backdrop" id="listing-modal">
+    <div class="modal">
+      <div class="modal-top">
+        <span class="tag" id="modal-tag" style="margin-top:0;"></span>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <img id="modal-img" class="modal-img" alt="Listing screenshot" />
+      <h3 id="modal-title" style="margin:6px 0;"></h3>
+      <p id="modal-price" style="color:#69aaff; font-size:20px; font-weight:800; margin:0 0 8px;"></p>
+      <p id="modal-seller" style="color:#71b1ff; font-size:12px; margin:0 0 10px;"></p>
+      <p id="modal-desc" style="color:#a6b5ca; font-size:13px; line-height:1.5; margin:0 0 16px;"></p>
+      <div class="error-msg" id="modal-error"></div>
+      <button class="btn-primary" id="modal-buy-btn">Buy with Escrow &amp; Open Chat</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://gamevy-api.nexoranets.workers.dev";
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+    const telegramId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
+
+    let currentUser = JSON.parse(localStorage.getItem("gamevy_user") || "null");
+    let isLoginMode = false;
+    let listings = [];
+    let selectedCategory = "All";
+    let searchQuery = "";
+    let activeListing = null;
+    let activeOrderId = null;
+    let chatInterval = null;
+    let uploadedImageData = "";
+
+    const categories = [
+      { id: "Account", icon: "⚽", name: "eFootball Accounts", description: "Verified squads & Epics" },
+      { id: "Coins", icon: "🪙", name: "eFootball Coins", description: "Fast & safe top-ups" }
+    ];
+
+    async function api(path, options = {}) {
+      const res = await fetch(API_URL + path, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    document.getElementById("sell-image").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const preview = document.getElementById("sell-preview");
+      if (!file) { uploadedImageData = ""; preview.style.display = "none"; return; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          uploadedImageData = canvas.toDataURL("image/jpeg", 0.65);
+          preview.src = uploadedImageData;
+          preview.style.display = "block";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const authScreen = document.getElementById("auth-screen");
+    const mainApp = document.getElementById("main-app");
+    const authTitle = document.getElementById("auth-title");
+    const authSub = document.getElementById("auth-sub");
+    const authSubmit = document.getElementById("auth-submit");
+    const authToggle = document.getElementById("auth-toggle");
+    const authError = document.getElementById("auth-error");
+
+    authToggle.addEventListener("click", () => {
+      isLoginMode = !isLoginMode;
+      authTitle.textContent = isLoginMode ? "Log In" : "Create Account";
+      authSub.textContent = isLoginMode ? "Welcome back to GAMEVY." : "Sign up to buy, sell, and chat safely inside GAMEVY.";
+      authSubmit.textContent = isLoginMode ? "Log In" : "Create Account";
+      authToggle.textContent = isLoginMode ? "Need an account? Sign Up" : "Already have an account? Log In";
+      authError.textContent = "";
+    });
+
+    authSubmit.addEventListener("click", async () => {
+      const username = document.getElementById("auth-username").value.trim();
+      const password = document.getElementById("auth-password").value;
+      authError.textContent = "";
+      try {
+        const endpoint = isLoginMode ? "/api/login" : "/api/register";
+        const data = await api(endpoint, {
+          method: "POST",
+          body: JSON.stringify({ username, password, telegram_id: telegramId })
+        });
+        currentUser = data.user;
+        localStorage.setItem("gamevy_user", JSON.stringify(currentUser));
+        initApp();
+      } catch (err) {
+        authError.textContent = err.message;
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("gamevy_user");
+      currentUser = null;
+      if (chatInterval) clearInterval(chatInterval);
+      authScreen.classList.remove("hidden");
+      mainApp.classList.add("hidden");
+    });
+
+    function switchTab(tab) {
+      if (chatInterval) { clearInterval(chatInterval); chatInterval = null; }
+      ["home", "sell", "inbox", "profile"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll("#bottom-nav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      if (tab === "home") loadListings();
+      if (tab === "inbox") {
+        document.getElementById("orders-view").classList.remove("hidden");
+        document.getElementById("chat-view").classList.add("hidden");
+        loadOrders();
+      }
+    }
+
+    document.querySelectorAll("#bottom-nav button").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function renderCategories() {
+      const grid = document.getElementById("categories-grid");
+      grid.innerHTML = categories.map(cat => `
+        <article class="category ${selectedCategory === cat.id ? "selected" : ""}" data-id="${cat.id}">
+          <span class="category-icon">${cat.icon}</span>
+          <h3>${cat.name}</h3>
+          <p>${cat.description}</p>
+        </article>
+      `).join("");
+      document.getElementById("category-reset").textContent = selectedCategory === "All" ? "02 categories" : "Reset filter";
+      grid.querySelectorAll(".category").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedCategory = selectedCategory === el.dataset.id ? "All" : el.dataset.id;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    async function loadListings() {
+      try {
+        const data = await api("/api/listings");
+        listings = data.listings || [];
+        renderProducts();
+      } catch (err) {
+        document.getElementById("products-grid").innerHTML = `<p style="color:#ff6b6b;">${err.message}</p>`;
+      }
+    }
+
+    function renderProducts() {
+      const filtered = listings.filter(item => {
+        const matchesCat = selectedCategory === "All" || item.tag === selectedCategory;
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+      document.getElementById("listings-count").textContent = `${filtered.length} available`;
+      const grid = document.getElementById("products-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:#a6b5ca; font-size:13px; grid-column:1/-1;">No listings yet. Tap "+ Sell" below to post the first one!</p>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <article class="product" data-id="${item.id}">
+          <div class="product-image">
+            ${item.image_url ? `<img src="${item.image_url}" alt="${item.name}" />` : (item.icon || "⚽")}
+          </div>
+          <span class="tag">${item.tag}</span>
+          <h3>${item.name}</h3>
+          <p>ETB ${Number(item.price_etb).toLocaleString()}</p>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".product").forEach(el => {
+        el.addEventListener("click", () => {
+          const item = listings.find(l => l.id === Number(el.dataset.id));
+          if (item) openModal(item);
+        });
+      });
+    }
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("sell-submit").addEventListener("click", async () => {
+      const tag = document.getElementById("sell-tag").value;
+      const name = document.getElementById("sell-name").value.trim();
+      const price_etb = document.getElementById("sell-price").value;
+      const details = document.getElementById("sell-details").value.trim();
+      const errEl = document.getElementById("sell-error");
+      errEl.textContent = "";
+      if (tag === "Account" && !uploadedImageData) {
+        errEl.textContent = "Please upload a screenshot of the eFootball account.";
+        return;
+      }
+      try {
+        await api("/api/listings", {
+          method: "POST",
+          body: JSON.stringify({
+            seller_id: currentUser.id,
+            tag,
+            icon: tag === "Coins" ? "🪙" : "⚽",
+            name,
+            price_etb: Number(price_etb),
+            details,
+            image_url: uploadedImageData
+          })
+        });
+        document.getElementById("sell-name").value = "";
+        document.getElementById("sell-price").value = "";
+        document.getElementById("sell-details").value = "";
+        document.getElementById("sell-image").value = "";
+        document.getElementById("sell-preview").style.display = "none";
+        uploadedImageData = "";
+        switchTab("home");
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    const modal = document.getElementById("listing-modal");
+    function openModal(item) {
+      activeListing = item;
+      document.getElementById("modal-tag").textContent = item.tag;
+      document.getElementById("modal-title").textContent = item.name;
+      document.getElementById("modal-price").textContent = `ETB ${Number(item.price_etb).toLocaleString()}`;
+      document.getElementById("modal-seller").textContent = `Seller: ${item.seller_name || "Verified"}`;
+      document.getElementById("modal-desc").textContent = item.details || "Verified eFootball listing.";
+      const modalImg = document.getElementById("modal-img");
+      if (item.image_url) {
+        modalImg.src = item.image_url;
+        modalImg.style.display = "block";
+      } else {
+        modalImg.style.display = "none";
+      }
+      document.getElementById("modal-error").textContent = "";
+      modal.classList.add("open");
+    }
+
+    document.getElementById("modal-close").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("modal-buy-btn").addEventListener("click", async () => {
+      if (!activeListing) return;
+      const errEl = document.getElementById("modal-error");
+      errEl.textContent = "";
+      try {
+        const data = await api("/api/orders", {
+          method: "POST",
+          body: JSON.stringify({ listing_id: activeListing.id, buyer_id: currentUser.id })
+        });
+        modal.classList.remove("open");
+        switchTab("inbox");
+        openChat(data.order_id, activeListing.name);
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    async function loadOrders() {
+      const list = document.getElementById("orders-list");
+      try {
+        const data = await api(`/api/orders?user_id=${currentUser.id}`);
+        const orders = data.orders || [];
+        if (!orders.length) {
+          list.innerHTML = `<p style="color:#a6b5ca; font-size:13px;">No orders yet. Tap Buy on any listing to start an escrow chat.</p>`;
+          return;
+        }
+        list.innerHTML = orders.map(o => `
+          <div class="order-item" data-id="${o.id}" data-name="${o.listing_name || "Order"}">
+            <div>
+              <h4>#${o.id} • ${o.listing_name || "Listing"}</h4>
+              <small>ETB ${Number(o.price_etb).toLocaleString()}</small>
+            </div>
+            <span class="status-badge">${o.status}</span>
+          </div>
+        `).join("");
+        list.querySelectorAll(".order-item").forEach(el => {
+          el.addEventListener("click", () => openChat(Number(el.dataset.id), el.dataset.name));
+        });
+      } catch (err) {
+        list.innerHTML = `<p style="color:#ff6b6b;">${err.message}</p>`;
+      }
+    }
+
+    function openChat(orderId, title) {
+      activeOrderId = orderId;
+      document.getElementById("orders-view").classList.add("hidden");
+      document.getElementById("chat-view").classList.remove("hidden");
+      document.getElementById("chat-title").textContent = `#${orderId} • ${title}`;
+      document.getElementById("chat-error").textContent = "";
+      loadMessages();
+      if (chatInterval) clearInterval(chatInterval);
+      chatInterval = setInterval(loadMessages, 4000);
+    }
+
+    document.getElementById("chat-back").addEventListener("click", () => {
+      if (chatInterval) clearInterval(chatInterval);
+      document.getElementById("chat-view").classList.add("hidden");
+      document.getElementById("orders-view").classList.remove("hidden");
+      loadOrders();
+    });
+
+    document.getElementById("chat-complete-btn").addEventListener("click", async () => {
+      if (!activeOrderId) return;
+      if (!confirm("Confirm trade is complete? This will delete the listing, screenshot, and chat history to free up space.")) return;
+      try {
+        await api("/api/orders/complete", {
+          method: "POST",
+          body: JSON.stringify({ order_id: activeOrderId, user_id: currentUser.id })
+        });
+        if (chatInterval) clearInterval(chatInterval);
+        activeOrderId = null;
+        document.getElementById("chat-view").classList.add("hidden");
+        document.getElementById("orders-view").classList.remove("hidden");
+        loadOrders();
+      } catch (err) {
+        document.getElementById("chat-error").textContent = err.message;
+      }
+    });
+
+    async function loadMessages() {
+      if (!activeOrderId) return;
+      try {
+        const data = await api(`/api/messages?order_id=${activeOrderId}`);
+        const box = document.getElementById("chat-messages");
+        box.innerHTML = (data.messages || []).map(m => {
+          const cls = m.sender_id === 0 ? "system" : (m.sender_id === currentUser.id ? "me" : "other");
+          return `<div class="msg ${cls}"><div class="msg-sender">${m.sender_name}</div>${m.body}</div>`;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      } catch (err) {}
+    }
+
+    document.getElementById("chat-send").addEventListener("click", async () => {
+      const input = document.getElementById("chat-input");
+      const body = input.value.trim();
+      const errEl = document.getElementById("chat-error");
+      errEl.textContent = "";
+      if (!body || !activeOrderId) return;
+      try {
+        await api("/api/messages", {
+          method: "POST",
+          body: JSON.stringify({
+            order_id: activeOrderId,
+            sender_id: currentUser.id,
+            sender_name: currentUser.username,
+            body
+          })
+        });
+        input.value = "";
+        loadMessages();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    function initApp() {
+      if (!currentUser) {
+        authScreen.classList.remove("hidden");
+        mainApp.classList.add("hidden");
+        return;
+      }
+      authScreen.classList.add("hidden");
+      mainApp.classList.remove("hidden");
+      document.getElementById("header-user").textContent = currentUser.username;
+      document.getElementById("profile-name").textContent = currentUser.username;
+      renderCategories();
+      loadListings();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
