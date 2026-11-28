@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXORA — eFootball Broker</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b1220;
+      color: #f4f7fc;
+      font-family: Arial, sans-serif;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .app {
+      max-width: 650px;
+      margin: auto;
+      padding: 22px 18px 100px;
+    }
+
+    .header, .brand, .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      justify-content: flex-start;
+      gap: 10px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .brand-icon {
+      background: #1677ff;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+    }
+
+    .notification {
+      background: #19263a;
+      border: 0;
+      color: white;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .hero {
+      margin-top: 35px;
+      padding: 25px 20px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #152b4b, #111c30);
+      border: 1px solid #243c5d;
+    }
+
+    .eyebrow, .section-heading span {
+      color: #69aaff;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+    }
+
+    h1 {
+      font-size: clamp(34px, 9vw, 48px);
+      line-height: 1.12;
+      margin: 17px 0 12px;
+    }
+
+    h1 span {
+      color: #55a0ff;
+    }
+
+    .hero p, .category p {
+      color: #a6b5ca;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .search {
+      display: flex;
+      gap: 10px;
+      background: #0b1627;
+      border: 1px solid #344966;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 24px;
+    }
+
+    .search input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: white;
+    }
+
+    .section {
+      margin-top: 32px;
+    }
+
+    .section-heading h2 {
+      font-size: 17px;
+    }
+
+    .section-heading span {
+      letter-spacing: 0;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .category, .product {
+      background: #141f31;
+      border: 1px solid #25344b;
+      border-radius: 15px;
+      padding: 15px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .category.selected {
+      border-color: #55a0ff;
+    }
+
+    .category-icon {
+      font-size: 28px;
+    }
+
+    .category h3, .product h3 {
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .category p {
+      margin-bottom: 0;
+      font-size: 11px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .product-image {
+      height: 115px;
+      background: #1d2d46;
+      display: grid;
+      place-items: center;
+      font-size: 43px;
+      border-radius: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      color: #71b1ff;
+      font-size: 10px;
+      margin-top: 12px;
+    }
+
+    .product p {
+      color: #69aaff;
+      font-weight: bold;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 650px;
+      background: #101a2a;
+      border-top: 1px solid #28364b;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 5px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav button {
+      background: transparent;
+      border: 0;
+      color: #8797ae;
+      display: grid;
+      gap: 5px;
+      justify-items: center;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .bottom-nav button span {
+      font-size: 21px;
+    }
+
+    .bottom-nav .active {
+      color: #55a0ff;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon">N</span>
+        <span>NEXORA</span>
+      </div>
+      <button class="notification" aria-label="Notifications">♧</button>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow">TRUSTED EFOOTBALL BROKER</span>
+      <h1>Trade safely in<br /><span>your eFootball world.</span></h1>
+      <p id="welcome-text">Buy &amp; sell eFootball accounts and coins with verified escrow protection.</p>
+      <div class="search">
+        <span>⌕</span>
+        <input id="search-input" placeholder="Search accounts, players, or coins..." />
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>Explore categories</h2>
+        <span id="category-reset">02 categories</span>
+      </div>
+      <div class="categories" id="categories-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2 id="listings-title">Featured listings</h2>
+        <span id="listings-count">4 available →</span>
+      </div>
+      <div class="products" id="products-grid"></div>
+    </section>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="active" data-tab="Home"><span>⌂</span>Home</button>
+      <button data-tab="Explore"><span>⌕</span>Explore</button>
+      <button data-tab="Sell"><span>＋</span>Sell</button>
+      <button data-tab="Inbox"><span>✉</span>Inbox</button>
+      <button data-tab="Profile"><span>◎</span>Profile</button>
+    </nav>
+  </main>
+
+  <script>
+    // Initialize Telegram Mini App
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user?.first_name) {
+        document.getElementById("welcome-text").textContent =
+          `Welcome, ${user.first_name}. Buy & sell eFootball accounts and coins with verified escrow protection.`;
+      }
+    }
+
+    const categories = [
+      { id: "Account", icon: "⚽", name: "eFootball Accounts", description: "Verified squads & Epic cards" },
+      { id: "Coins", icon: "🪙", name: "eFootball Coins", description: "Fast & safe coin top-ups" },
+    ];
+
+    const listings = [
+      { id: 1, icon: "🏆", name: "3180+ Squad • Epic Messi & Vieira", price: "ETB 4,500", tag: "Account" },
+      { id: 2, icon: "🪙", name: "1,040 eFootball Coins", price: "ETB 1,450", tag: "Coins" },
+      { id: 3, icon: "⚡", name: "3120 Squad • Show Time Yamal", price: "ETB 3,200", tag: "Account" },
+      { id: 4, icon: "🪙", name: "2,130 eFootball Coins", price: "ETB 2,850", tag: "Coins" },
+    ];
+
+    let selectedCategory = "All";
+    let searchQuery = "";
+
+    const categoriesGrid = document.getElementById("categories-grid");
+    const productsGrid = document.getElementById("products-grid");
+    const categoryReset = document.getElementById("category-reset");
+    const listingsTitle = document.getElementById("listings-title");
+    const listingsCount = document.getElementById("listings-count");
+    const searchInput = document.getElementById("search-input");
+
+    function renderCategories() {
+      categoriesGrid.innerHTML = categories.map(cat => `
+        <article class="category ${selectedCategory === cat.id ? "selected" : ""}" data-id="${cat.id}">
+          <span class="category-icon">${cat.icon}</span>
+          <h3>${cat.name}</h3>
+          <p>${cat.description}</p>
+        </article>
+      `).join("");
+
+      categoryReset.textContent = selectedCategory === "All" ? "02 categories" : "Reset filter";
+
+      document.querySelectorAll(".category").forEach(el => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.id;
+          selectedCategory = selectedCategory === id ? "All" : id;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const filtered = listings.filter(item => {
+        const matchesCat = selectedCategory === "All" || item.tag === selectedCategory;
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      listingsTitle.textContent = selectedCategory === "All" ? "Featured listings" : `${selectedCategory} listings`;
+      listingsCount.textContent = `${filtered.length} available →`;
+
+      productsGrid.innerHTML = filtered.map(item => `
+        <article class="product">
+          <div class="product-image">${item.icon}</div>
+          <span class="tag">${item.tag}</span>
+          <h3>${item.name}</h3>
+          <p>${item.price}</p>
+        </article>
+      `).join("");
+    }
+
+    categoryReset.addEventListener("click", () => {
+      selectedCategory = "All";
+      renderCategories();
+      renderProducts();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.querySelectorAll("#bottom-nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bottom-nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    renderCategories();
+    renderProducts();
+  </script>
+</body>
+</html>
