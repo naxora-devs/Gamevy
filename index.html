@@ -52,6 +52,13 @@
       margin-bottom: 10px; padding: 10px 12px; background: #141f31; border: 1px solid #25344b;
       border-radius: 12px; font-size: 12px; color: #a6b5ca; text-align: center;
     }
+    .safety-guide {
+      margin-bottom: 10px; padding: 10px 12px; background: #1c1a14;
+      border: 1px solid #6b4e16; border-radius: 12px; font-size: 12px; color: #f6d58e;
+    }
+    .safety-guide summary { font-weight: 700; cursor: pointer; list-style: none; }
+    .safety-guide ul { margin: 8px 0 0; padding-left: 16px; color: #e2e8f0; line-height: 1.5; }
+    .safety-guide li { margin-bottom: 4px; }
     .payout-warn {
       background: #2b1d12; border: 1px solid #8a5319; color: #ffd08a;
       padding: 12px; border-radius: 12px; font-size: 12px; margin-bottom: 14px;
@@ -263,6 +270,16 @@
         <div id="seller-wait-bar" class="seller-wait-bar hidden">
           🔒 Escrow Active: Once the buyer pays and confirms delivery, Chapa will send the ETB to your connected wallet automatically.
         </div>
+
+        <!-- ESCROW SAFETY & PAYMENT GUIDE -->
+        <details class="safety-guide" open>
+          <summary>🛡️ How to Pay &amp; Trade Safely (Tap to hide/show)</summary>
+          <ul>
+            <li><strong>1. Pay via Chapa only:</strong> Buyer taps <b>Pay with Chapa</b> to lock the ETB safely in GAMEVY Escrow.</li>
+            <li><strong>2. Never release early:</strong> Do <b>NOT</b> tap <b>Confirm Delivery</b> until you fully receive your coins or log into the eFootball account and secure the Konami ID. Once released, payouts cannot be reversed.</li>
+            <li><strong>3. Stay inside this chat:</strong> Never move to Telegram DM, WhatsApp, or phone calls. Anyone asking to trade or pay outside GAMEVY is a scammer—outside deals are not protected.</li>
+          </ul>
+        </details>
 
         <div class="chat-messages" id="chat-messages"></div>
         <div class="error-msg" id="chat-error"></div>
